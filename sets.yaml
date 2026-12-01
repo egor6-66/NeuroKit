@@ -1,5 +1,6 @@
 general:
   rules: [rules/development/*]
+  skills: [skills/development/development-workflow/SKILL.md]
 
 solid:
   rules: [rules/frameworks/solid/*]
