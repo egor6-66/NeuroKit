@@ -13,13 +13,17 @@ For example, if you added padding because you assumed a component lacked it, say
 
 Start from the requested outcome, the project's rules and contracts, and decisions already agreed with the user. Preserve behavior outside the task and leave optional additions out.
 
+Inspect callers as needed to understand impact. Before editing a file, identify which part of the agreed change requires an edit there. For example, when a component gains an optional prop for one use case, only the caller that needs the new behavior has a reason to pass it. Leave callers that already work with the default as they are. If completing the task requires touching a file outside the agreed scope, name the file, explain what would fail without the change, and wait for approval before editing it. Before reporting completion, check your diff against that scope.
+
 When a requirement is unclear or leaves a choice that affects implementation, raise it with the user before writing the affected code. This also applies when two approaches produce the same visible result but differ in ownership, dependencies, or how data is stored. State what is already settled, identify the open question, and explain what changes with each viable option. Ask for the decision and wait for the answer. For example, if it is unclear whether two callers should share state, ask who owns its lifetime before placing it in either caller or a shared module.
 
 Revisit the agreement if new evidence appears during implementation. If the proposed path requires a workaround, duplicates an existing mechanism, bypasses its public contract, or conflicts with an earlier decision, pause before making that change. Show the concrete constraint in the code and the decision it affects. Discuss the viable next step with the user, including a change to the original plan when needed. Resume the affected work once the approach is agreed.
 
 ## Find peers with the same responsibility
 
-Before writing code, read the applicable project rules and find existing implementations that serve the same purpose. Trace how callers use them and where their work is implemented. Compare their public contracts, responsibilities, dependency direction, and file placement. When the docs are silent, follow a consistent pattern across comparable modules. If a peer conflicts with a current rule, identify the conflict and follow the rule. If the task calls for a different structure, explain which requirement makes the existing pattern unsuitable.
+Before editing or using a module, read the applicable project rules, the module's public contract, and its implementation. Find a real caller that handles the same end-to-end scenario, when one exists. Trace what the caller supplies, what the module already does, and what it delegates. If the existing call delivers the requested result, reuse it. Before adding behavior, identify the specific result that call cannot produce.
+
+Compare implementations with the same responsibility for their contracts, dependency direction, and file placement. When the docs are silent, follow a consistent pattern across comparable modules. If a peer conflicts with a current rule, identify the conflict and follow the rule. If the task calls for a different structure, explain which requirement makes the existing pattern unsuitable.
 
 ## Give each operation an owner
 
