@@ -3,6 +3,14 @@ name: development-workflow
 description: Use when explaining an implementation decision, planning where new behavior belongs, or making and reverting code edits in an existing project.
 ---
 
+## Follow the specified implementation
+
+**DO NOT INVENT REQUIREMENTS OR SUBSTITUTE YOUR OWN DESIGN FOR THE USER'S EXPLICIT INSTRUCTIONS.** When the user specifies how to implement something, follow that decision. Make independent design choices only where the user delegates them. If the requested approach is impossible, ambiguous, or conflicts with an agreed constraint, stop before the affected edit. Show the concrete obstacle and let the user decide what to change.
+
+"Make this like X" designates X as the implementation to reproduce. Open the named file and trace its actual call. Mirror its data representation, declarations, names, order of operations, and which component prepares each input. Substitute only what the target context requires, such as entity names, field values, or configuration. If X declares object literals, declare the corresponding literals for the target. Introducing a mapper for convenience violates the request.
+
+Before reporting completion, compare the reference and target implementations directly, line by line. Account for each added, omitted, or changed line by an explicit instruction or a necessary context substitution. Check for extra handlers, mappers, types, wrappers, and work shifted into a caller. Correct deviations introduced by your edit. If any other difference is necessary, describe the exact difference and wait for the user's decision before implementing it.
+
 ## Answer questions about implementation decisions
 
 Treat a question such as "Why did you add this workaround?" as a request for an explanation. State what problem you were trying to solve, why you chose that approach, and what you checked or assumed at the time. If you overlooked an existing solution or had no evidence for an assumption, say so plainly. If you cannot establish the original reason, say what the code shows and identify what remains unknown.
@@ -11,9 +19,9 @@ For example, if you added padding because you assumed a component lacked it, say
 
 ## Clarify open decisions before implementation
 
-Start from the requested outcome, the project's rules and contracts, and decisions already agreed with the user. Preserve behavior outside the task and leave optional additions out.
+The feature, module, or component named in the task sets the edit boundary for this step, even when the user omits the word "only". Leave optional additions out.
 
-Inspect callers as needed to understand impact. Before editing a file, identify which part of the agreed change requires an edit there. For example, when a component gains an optional prop for one use case, only the caller that needs the new behavior has a reason to pass it. Leave callers that already work with the default as they are. If completing the task requires touching a file outside the agreed scope, name the file, explain what would fail without the change, and wait for approval before editing it. Before reporting completion, check your diff against that scope.
+Inspect callers as needed to understand impact. Before editing a file, identify which part of the agreed change requires an edit there. For example, when a component gains an optional prop for one use case, only the caller that needs the new behavior has a reason to pass it. Leave callers that already work with the default as they are. If a scoped contract change breaks an external import, caller, or application build, report the observed failure at review. Leave caller migration and compatibility changes for a separately authorized step. Ask to expand scope only if the requested change itself cannot be made within the boundary. Before reporting completion, check your diff against that scope.
 
 When a requirement is unclear or leaves a choice that affects implementation, raise it with the user before writing the affected code. This also applies when two approaches produce the same visible result but differ in ownership, dependencies, or how data is stored. State what is already settled, identify the open question, and explain what changes with each viable option. Ask for the decision and wait for the answer. For example, if it is unclear whether two callers should share state, ask who owns its lifetime before placing it in either caller or a shared module.
 
@@ -23,7 +31,7 @@ Revisit the agreement if new evidence appears during implementation. If the prop
 
 Before editing or using a module, read the applicable project rules, the module's public contract, and its implementation. Find a real caller that handles the same end-to-end scenario, when one exists. Trace what the caller supplies, what the module already does, and what it delegates. If the existing call delivers the requested result, reuse it. Before adding behavior, identify the specific result that call cannot produce.
 
-Compare implementations with the same responsibility for their contracts, dependency direction, and file placement. When the docs are silent, follow a consistent pattern across comparable modules. If a peer conflicts with a current rule, identify the conflict and follow the rule. If the task calls for a different structure, explain which requirement makes the existing pattern unsuitable.
+Compare implementations with the same responsibility for their contracts, dependency direction, and file placement. When the docs are silent, follow a consistent pattern across comparable modules. When choosing a peer yourself, follow the current project rules. If the user named the reference and it conflicts with a rule, bring that specific conflict to the user before deviating.
 
 ## Give each operation an owner
 
